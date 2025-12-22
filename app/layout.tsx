@@ -6,7 +6,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "RSL Calculator",
-  description: "Quickly estimate and share RSL scenarios."
+  description: "Supersonic speed calculator for Raid Shadow Legends champions—figure out cut-in speeds versus opponents."
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -19,9 +19,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="dot" />
               <span>RSL Calculator</span>
             </div>
-            <a className="deploy-link" href="https://vercel.com/import" target="_blank" rel="noreferrer">
-              Deploy to Vercel
-            </a>
           </header>
           <main>{children}</main>
           <footer className="app-footer">

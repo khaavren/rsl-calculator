@@ -3,29 +3,52 @@
 import { useMemo, useState } from "react";
 
 type Inputs = {
-  rating: number;
-  volatility: number;
-  volume: number;
-  growth: number;
+  setPieces: number;
+  yourSpeed: number;
+  opponentSpeed: number;
+  opponentBuffs: number;
+  opponentTurnMeter: number;
 };
 
 export default function HomePage() {
   const [inputs, setInputs] = useState<Inputs>({
-    rating: 1450,
-    volatility: 0.06,
-    volume: 18,
-    growth: 4
+    setPieces: 2,
+    yourSpeed: 220,
+    opponentSpeed: 240,
+    opponentBuffs: 2,
+    opponentTurnMeter: 20
   });
 
+  const SPEED_SET_BONUS = {
+    threePieces: 0.1,
+    fivePieces: 0.1,
+    eightPieces: 0.12
+  };
+  const TURN_METER_PER_BUFF = 0.02; // at 4 pieces, TM fill per buff on each enemy
+  const SELF_TM_FILL_BONUS = 0.3; // at 9 pieces, boost self TM fills by 30%
+
   const result = useMemo(() => {
-    const stability = inputs.rating * (1 - inputs.volatility);
-    const activityBonus = inputs.volume * 1.8;
-    const momentum = inputs.growth * 5;
-    const score = Math.max(0, Math.round(stability + activityBonus + momentum));
-    const floor = Math.max(0, Math.round(score - inputs.rating * 0.08));
-    const ceiling = Math.round(score + inputs.rating * 0.08);
-    return { score, floor, ceiling };
-  }, [inputs]);
+    const speedBonusPct =
+      (inputs.setPieces >= 3 ? SPEED_SET_BONUS.threePieces : 0) +
+      (inputs.setPieces >= 5 ? SPEED_SET_BONUS.fivePieces : 0) +
+      (inputs.setPieces >= 8 ? SPEED_SET_BONUS.eightPieces : 0);
+    const speedMultiplier = 1 + speedBonusPct;
+
+    let tmFillFromBuffs = inputs.setPieces >= 4 ? TURN_METER_PER_BUFF * inputs.opponentBuffs : 0;
+    if (inputs.setPieces >= 9) {
+      tmFillFromBuffs *= 1 + SELF_TM_FILL_BONUS;
+    }
+
+    const opponentTmEffect = (inputs.opponentTurnMeter / 100) * (inputs.setPieces >= 6 ? 1 - 0.3 : 1);
+    const opponentAfterTurnMeter = inputs.opponentSpeed * (1 + opponentTmEffect);
+
+    const yourAfterTurnMeter = inputs.yourSpeed * speedMultiplier * (1 + tmFillFromBuffs);
+    const targetBaseSpeed = opponentAfterTurnMeter / (speedMultiplier * (1 + tmFillFromBuffs));
+    const targetSpeed = Math.max(0, Math.ceil(targetBaseSpeed) + 1); // stay a hair ahead
+    const extraNeeded = Math.max(0, targetSpeed - inputs.yourSpeed);
+    const margin = Math.round(yourAfterTurnMeter - opponentAfterTurnMeter);
+    return { targetSpeed, margin, extraNeeded };
+  }, [inputs, SPEED_SET_BONUS]);
 
   const updateField = (key: keyof Inputs, value: number) => {
     setInputs((prev) => ({ ...prev, [key]: value }));
@@ -34,14 +57,26 @@ export default function HomePage() {
   return (
     <>
       <section className="card hero">
-        <div className="pill">New · RSL Calculator</div>
-        <h1>Estimate and share your RSL in seconds.</h1>
+        <div className="pill">New · Supersonic Speed</div>
+        <h1>Supersonic Speed Calculator</h1>
         <p>
-          Lightweight calculator tuned for quick what-if scenarios. Tweak rating, volatility, activity, and expected
-          growth to preview a projected RSL band.
+          Built for Raid Shadow Legends: see how Supersonic artifacts and enemy buffs change your champion&apos;s speed so
+          you can cut in first.
         </p>
         <div className="controls">
-          <button className="cta" type="button" onClick={() => setInputs({ rating: 1600, volatility: 0.04, volume: 24, growth: 6 })}>
+          <button
+            className="cta"
+            type="button"
+            onClick={() =>
+              setInputs({
+                setPieces: 5,
+                yourSpeed: 245,
+                opponentSpeed: 255,
+                opponentBuffs: 4,
+                opponentTurnMeter: 20
+              })
+            }
+          >
             Load sample scenario
           </button>
           <span className="muted">Deploy-ready: push to Vercel and go live.</span>
@@ -52,52 +87,65 @@ export default function HomePage() {
         <div className="card">
           <div className="hero">
             <h2>Inputs</h2>
-            <p className="muted">Adjust the sliders to fit your team or event.</p>
+            <p className="muted">Adjust the sliders to match your speed plan and what the opponent is doing.</p>
           </div>
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
             <div className="field">
-              <label htmlFor="rating">Current rating</label>
+              <label htmlFor="setPieces">Supersonic pieces equipped (0-9)</label>
+              <select
+                id="setPieces"
+                value={inputs.setPieces}
+                onChange={(e) => updateField("setPieces", Number(e.target.value))}
+              >
+                {[...Array(10).keys()].map((count) => (
+                  <option key={count} value={count}>
+                    {count} piece{count === 1 ? "" : "s"}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="yourSpeed">Your current speed</label>
               <input
-                id="rating"
+                id="yourSpeed"
                 type="number"
                 min={0}
-                max={3200}
-                value={inputs.rating}
-                onChange={(e) => updateField("rating", Number(e.target.value))}
+                max={500}
+                value={inputs.yourSpeed}
+                onChange={(e) => updateField("yourSpeed", Number(e.target.value))}
               />
             </div>
             <div className="field">
-              <label htmlFor="volatility">Volatility (0-0.3)</label>
+              <label htmlFor="opponentSpeed">Opponent speed</label>
               <input
-                id="volatility"
+                id="opponentSpeed"
                 type="number"
                 min={0}
-                max={0.3}
-                step={0.01}
-                value={inputs.volatility}
-                onChange={(e) => updateField("volatility", Number(e.target.value))}
+                max={500}
+                value={inputs.opponentSpeed}
+                onChange={(e) => updateField("opponentSpeed", Number(e.target.value))}
               />
             </div>
             <div className="field">
-              <label htmlFor="volume">Recent matches</label>
+              <label htmlFor="opponentBuffs">Opponent number of buffs</label>
               <input
-                id="volume"
+                id="opponentBuffs"
                 type="number"
                 min={0}
-                max={200}
-                value={inputs.volume}
-                onChange={(e) => updateField("volume", Number(e.target.value))}
+                max={10}
+                value={inputs.opponentBuffs}
+                onChange={(e) => updateField("opponentBuffs", Number(e.target.value))}
               />
             </div>
             <div className="field">
-              <label htmlFor="growth">Expected growth (%)</label>
+              <label htmlFor="opponentTurnMeter">Opponent turn meter boost (%)</label>
               <input
-                id="growth"
+                id="opponentTurnMeter"
                 type="number"
-                min={-20}
-                max={50}
-                value={inputs.growth}
-                onChange={(e) => updateField("growth", Number(e.target.value))}
+                min={0}
+                max={100}
+                value={inputs.opponentTurnMeter}
+                onChange={(e) => updateField("opponentTurnMeter", Number(e.target.value))}
               />
             </div>
           </div>
@@ -106,23 +154,27 @@ export default function HomePage() {
         <div className="card">
           <div className="hero">
             <h2>Projection</h2>
-            <p className="muted">These numbers use a simple placeholder formula you can refine later.</p>
+            <p className="muted">
+              Supersonic bonuses applied: +SPD at 3/5/8 pieces, TM fill from enemy buffs at 4 pieces (boosted at 9), and
+              -30% enemy TM effects at 6 pieces.
+            </p>
           </div>
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
             <div className="field">
-              <label>Projected RSL</label>
-              <div className="result">{result.score}</div>
+              <label>Target speed to cut in</label>
+              <div className="result">{result.targetSpeed}</div>
             </div>
             <div className="field">
-              <label>Range</label>
+              <label>Gap to close</label>
               <div className="pill">
-                {result.floor} – {result.ceiling}
+                {result.extraNeeded > 0 ? `${result.extraNeeded} more speed` : `Ahead by ${Math.abs(result.margin)}`}
               </div>
             </div>
             <div className="field">
               <label>Notes</label>
               <div className="muted">
-                Lower volatility tightens the band. Increase volume for more confidence, or adjust growth for seasonality.
+                SPD stacks at 3/5/8 pieces. At 4 pieces you gain TM per enemy buff (30% stronger at 9 pieces). At 6 pieces
+                enemy TM effects are 30% weaker. Resist/HP bonuses are ignored here for simplicity.
               </div>
             </div>
           </div>
