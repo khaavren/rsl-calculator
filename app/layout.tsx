@@ -23,9 +23,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </header>
             <main>{children}</main>
-            <footer className="app-footer">
-              <span>Built for Vercel-ready deploys.</span>
-            </footer>
           </div>
         </LenisProvider>
       </body>

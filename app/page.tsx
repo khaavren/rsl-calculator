@@ -67,16 +67,13 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="card hero">
-        <div className="pill">New · Supersonic Speed</div>
+      <section className="card hero hero-banner">
         <h1>Supersonic Speed Calculator</h1>
         <p>
           Built for Raid Shadow Legends: see how Supersonic artifacts and enemy buffs change your champion&apos;s speed so
           you can cut in first.
         </p>
-        <div className="controls">
-          <span className="muted">Deploy-ready: push to Vercel and go live.</span>
-        </div>
+        <div className="controls" />
       </section>
 
       <section className="grid">
