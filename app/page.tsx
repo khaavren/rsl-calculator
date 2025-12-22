@@ -28,6 +28,7 @@ export default function HomePage() {
   };
   const TURN_METER_PER_BUFF = 0.02; // at 4 pieces, TM fill per buff on each enemy
   const SELF_TM_FILL_BONUS = 0.3; // at 9 pieces, boost self TM fills by 30%
+  const EPS = 1e-9; // small guard to avoid division by zero without inflating times
 
   const result = useMemo(() => {
     const speedBonusPct =
@@ -47,14 +48,14 @@ export default function HomePage() {
     const opponentStartTM = Math.min(inputs.opponentTurnMeter / 100, 0.99);
 
     const opponentRate = inputs.opponentSpeed;
-    const opponentTime = (1 - opponentStartTM) / Math.max(0.01, opponentRate);
+    const opponentTime = (1 - opponentStartTM) / Math.max(EPS, opponentRate);
 
     const targetBaseSpeed =
-      ((1 - yourStartTM) / Math.max(0.01, opponentTime)) / Math.max(0.01, speedMultiplier);
+      ((1 - yourStartTM) / Math.max(EPS, opponentTime)) / Math.max(EPS, speedMultiplier);
     const targetSpeed = Math.max(0, Math.ceil(targetBaseSpeed));
     const extraNeeded = Math.max(0, targetSpeed - inputs.yourSpeed);
 
-    const yourTime = (1 - yourStartTM) / Math.max(0.01, inputs.yourSpeed * speedMultiplier);
+    const yourTime = (1 - yourStartTM) / Math.max(EPS, inputs.yourSpeed * speedMultiplier);
     const marginSeconds = Math.round((opponentTime - yourTime) * 1000) / 1000;
 
     const slowerMargin = Math.max(0, inputs.opponentSpeed - targetSpeed);
