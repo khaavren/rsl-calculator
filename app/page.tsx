@@ -8,6 +8,7 @@ type Inputs = {
   opponentBuffs: number;
   opponentTeamSize: number;
   opponentTurnMeter: number;
+  tmReduction: number;
 };
 
 export default function HomePage() {
@@ -16,7 +17,8 @@ export default function HomePage() {
     opponentSpeed: Number.NaN,
     opponentBuffs: 4,
     opponentTeamSize: 4,
-    opponentTurnMeter: 20
+    opponentTurnMeter: 20,
+    tmReduction: 0
   });
 
   const SPEED_SET_BONUS = {
@@ -42,7 +44,9 @@ export default function HomePage() {
       tmFillFromBuffs *= 1 + SELF_TM_FILL_BONUS;
     }
 
-    const yourStartTM = Math.min(tmFillFromBuffs, 0.99);
+    const tmReduction = Math.max(0, Math.min(1, inputs.tmReduction / 100));
+
+    const yourStartTM = Math.min(Math.max(0, tmFillFromBuffs - tmReduction), 0.99);
     const opponentStartTM = Math.min(inputs.opponentTurnMeter / 100, 0.99);
 
     const opponentRate = Number.isNaN(inputs.opponentSpeed) ? EPS : inputs.opponentSpeed;
@@ -143,6 +147,17 @@ export default function HomePage() {
                 max={100}
                 value={inputs.opponentTurnMeter}
                 onChange={(e) => updateField("opponentTurnMeter", Number(e.target.value))}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="tmReduction">Turn meter reduction on you (%)</label>
+              <input
+                id="tmReduction"
+                type="number"
+                min={0}
+                max={100}
+                value={inputs.tmReduction}
+                onChange={(e) => updateField("tmReduction", Number(e.target.value))}
               />
             </div>
           </div>
