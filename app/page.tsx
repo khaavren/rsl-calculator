@@ -13,7 +13,7 @@ type Inputs = {
 export default function HomePage() {
   const [inputs, setInputs] = useState<Inputs>({
     setPieces: 5,
-    opponentSpeed: 300,
+    opponentSpeed: Number.NaN,
     opponentBuffs: 4,
     opponentTeamSize: 4,
     opponentTurnMeter: 20
@@ -45,7 +45,7 @@ export default function HomePage() {
     const yourStartTM = Math.min(tmFillFromBuffs, 0.99);
     const opponentStartTM = Math.min(inputs.opponentTurnMeter / 100, 0.99);
 
-    const opponentRate = inputs.opponentSpeed;
+    const opponentRate = Number.isNaN(inputs.opponentSpeed) ? EPS : inputs.opponentSpeed;
     const opponentTime = (1 - opponentStartTM) / Math.max(EPS, opponentRate);
 
     const targetBaseSpeed =
@@ -55,8 +55,9 @@ export default function HomePage() {
     const yourTimeAtTarget = (1 - yourStartTM) / Math.max(EPS, targetSpeed * speedMultiplier);
     const marginSeconds = Math.round((opponentTime - yourTimeAtTarget) * 1000) / 1000;
 
-    const slowerMargin = Math.max(0, inputs.opponentSpeed - targetSpeed);
-    const needsToMatchOrBeatOpponent = slowerMargin === 0 && targetSpeed >= inputs.opponentSpeed;
+    const resolvedOpponentSpeed = Number.isNaN(inputs.opponentSpeed) ? 0 : inputs.opponentSpeed;
+    const slowerMargin = Math.max(0, resolvedOpponentSpeed - targetSpeed);
+    const needsToMatchOrBeatOpponent = slowerMargin === 0 && targetSpeed >= resolvedOpponentSpeed;
 
     return { targetSpeed, marginSeconds, needsToMatchOrBeatOpponent, slowerMargin };
   }, [inputs, SPEED_SET_BONUS]);
@@ -104,8 +105,11 @@ export default function HomePage() {
                 type="number"
                 min={0}
                 max={500}
-                value={inputs.opponentSpeed}
-                onChange={(e) => updateField("opponentSpeed", Number(e.target.value))}
+                placeholder="Target speed"
+                value={Number.isNaN(inputs.opponentSpeed) ? "" : inputs.opponentSpeed}
+                onChange={(e) =>
+                  updateField("opponentSpeed", e.target.value === "" ? Number.NaN : Number(e.target.value))
+                }
               />
             </div>
             <div className="field">
