@@ -21,8 +21,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div className="dot" />
                 <span>RSL Calculator</span>
               </div>
+              <nav className="main-menu">
+                <a href="#calc">Supersonic Calc</a>
+              </nav>
             </header>
-            <main>{children}</main>
+            <main id="calc">{children}</main>
           </div>
         </LenisProvider>
       </body>

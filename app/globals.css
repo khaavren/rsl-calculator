@@ -58,6 +58,35 @@ body {
   gap: 12px;
 }
 
+.app-header {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.main-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.main-menu a {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.main-menu a:hover {
+  border-color: rgba(34, 211, 238, 0.6);
+  color: #a5f3fc;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
