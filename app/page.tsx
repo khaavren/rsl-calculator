@@ -77,21 +77,6 @@ export default function HomePage() {
           you can cut in first.
         </p>
         <div className="controls">
-          <button
-            className="cta"
-            type="button"
-            onClick={() =>
-              setInputs({
-                setPieces: 5,
-                yourSpeed: 245,
-                opponentSpeed: 255,
-                opponentBuffs: 4,
-                opponentTurnMeter: 20
-              })
-            }
-          >
-            Load sample scenario
-          </button>
           <span className="muted">Deploy-ready: push to Vercel and go live.</span>
         </div>
       </section>
