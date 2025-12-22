@@ -26,6 +26,7 @@ export default function HomePage() {
   };
   const TURN_METER_PER_BUFF = 0.02; // at 4 pieces, TM fill per buff on each enemy
   const SELF_TM_FILL_BONUS = 0.3; // at 9 pieces, boost self TM fills by 30%
+  const ENEMY_TM_REDUCTION = 0.3; // at 6 pieces, enemy TM effects 30% weaker
 
   const result = useMemo(() => {
     const speedBonusPct =
@@ -39,16 +40,18 @@ export default function HomePage() {
       tmFillFromBuffs *= 1 + SELF_TM_FILL_BONUS;
     }
 
-    const opponentTmEffect = (inputs.opponentTurnMeter / 100) * (inputs.setPieces >= 6 ? 1 - 0.3 : 1);
+    const opponentTmEffect =
+      (inputs.opponentTurnMeter / 100) * (inputs.setPieces >= 6 ? 1 - ENEMY_TM_REDUCTION : 1);
     const opponentAfterTurnMeter = inputs.opponentSpeed * (1 + opponentTmEffect);
 
-    const yourAfterTurnMeter = inputs.yourSpeed * speedMultiplier * (1 + tmFillFromBuffs);
-    const targetBaseSpeed = opponentAfterTurnMeter / (speedMultiplier * (1 + tmFillFromBuffs));
-    const targetSpeed = Math.max(0, Math.ceil(targetBaseSpeed) + 1); // stay a hair ahead
+    const yourSpeedMultiplier = speedMultiplier * (1 + tmFillFromBuffs);
+    const targetSpeed = Math.max(0, Math.ceil((opponentAfterTurnMeter + 1) / yourSpeedMultiplier));
+    const yourAfterTurnMeter = inputs.yourSpeed * yourSpeedMultiplier;
     const extraNeeded = Math.max(0, targetSpeed - inputs.yourSpeed);
     const margin = Math.round(yourAfterTurnMeter - opponentAfterTurnMeter);
+
     return { targetSpeed, margin, extraNeeded };
-  }, [inputs, SPEED_SET_BONUS]);
+  }, [inputs, ENEMY_TM_REDUCTION, SPEED_SET_BONUS]);
 
   const updateField = (key: keyof Inputs, value: number) => {
     setInputs((prev) => ({ ...prev, [key]: value }));
