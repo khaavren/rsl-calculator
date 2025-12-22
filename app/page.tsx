@@ -38,22 +38,22 @@ export default function HomePage() {
     if (inputs.setPieces >= 9) {
       tmFillFromBuffs *= 1 + SELF_TM_FILL_BONUS;
     }
-    const yourInitTM = Math.min(tmFillFromBuffs, 0.99);
-    const opponentInitTM = Math.min(inputs.opponentTurnMeter / 100, 0.99);
 
-    const yourRate = inputs.yourSpeed * speedMultiplier;
+    const yourStartTM = Math.min(tmFillFromBuffs, 0.99);
+    const opponentStartTM = Math.min(inputs.opponentTurnMeter / 100, 0.99);
+
     const opponentRate = inputs.opponentSpeed;
+    const opponentTime = (1 - opponentStartTM) / Math.max(0.01, opponentRate);
 
     const targetBaseSpeed =
-      (opponentRate * (1 - yourInitTM)) / Math.max(0.01, 1 - opponentInitTM) / speedMultiplier;
+      ((1 - yourStartTM) / Math.max(0.01, opponentTime)) / Math.max(0.01, speedMultiplier);
     const targetSpeed = Math.max(0, Math.ceil(targetBaseSpeed));
     const extraNeeded = Math.max(0, targetSpeed - inputs.yourSpeed);
 
-    const yourTime = (1 - yourInitTM) / Math.max(0.01, yourRate);
-    const oppTime = (1 - opponentInitTM) / Math.max(0.01, opponentRate);
-    const margin = Math.round((oppTime - yourTime) * 1000) / 1000; // seconds difference
+    const yourTime = (1 - yourStartTM) / Math.max(0.01, inputs.yourSpeed * speedMultiplier);
+    const marginSeconds = Math.round((opponentTime - yourTime) * 1000) / 1000;
 
-    return { targetSpeed, margin, extraNeeded };
+    return { targetSpeed, marginSeconds, extraNeeded };
   }, [inputs, SPEED_SET_BONUS]);
 
   const updateField = (key: keyof Inputs, value: number) => {
@@ -173,7 +173,9 @@ export default function HomePage() {
             <div className="field">
               <label>Gap to close</label>
               <div className="pill">
-                {result.extraNeeded > 0 ? `${result.extraNeeded} more speed` : `Ahead by ${Math.abs(result.margin)}s`}
+                {result.extraNeeded > 0
+                  ? `${result.extraNeeded} more speed`
+                  : `Ahead by ${Math.abs(result.marginSeconds)}s`}
               </div>
             </div>
             <div className="field">
