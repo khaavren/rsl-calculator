@@ -12,7 +12,7 @@ type Inputs = {
 
 export default function HomePage() {
   const [inputs, setInputs] = useState<Inputs>({
-    setPieces: 5,
+    setPieces: 4,
     opponentSpeed: Number.NaN,
     opponentBuffs: 4,
     opponentTeamSize: 4,
@@ -91,9 +91,9 @@ export default function HomePage() {
                 value={inputs.setPieces}
                 onChange={(e) => updateField("setPieces", Number(e.target.value))}
               >
-                {[...Array(10).keys()].map((count) => (
+                {[4, 6, 9].map((count) => (
                   <option key={count} value={count}>
-                    {count} piece{count === 1 ? "" : "s"}
+                    {count} pieces
                   </option>
                 ))}
               </select>
