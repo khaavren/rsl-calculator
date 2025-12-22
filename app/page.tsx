@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type Inputs = {
   setPieces: number;
@@ -20,6 +20,8 @@ export default function HomePage() {
     opponentTurnMeter: 20,
     tmReduction: 0
   });
+  const [displaySpeed, setDisplaySpeed] = useState(0);
+  const targetRef = useRef(0);
 
   const SPEED_SET_BONUS = {
     threePieces: 0.1,
@@ -66,19 +68,42 @@ export default function HomePage() {
     return { targetSpeed, marginSeconds, needsToMatchOrBeatOpponent, slowerMargin };
   }, [inputs, SPEED_SET_BONUS]);
 
+  useEffect(() => {
+    targetRef.current = Number.isFinite(result.targetSpeed) ? result.targetSpeed : 0;
+  }, [result.targetSpeed]);
+
+  useEffect(() => {
+    let frame: number;
+    const animate = () => {
+      setDisplaySpeed((prev) => {
+        const target = targetRef.current;
+        const diff = target - prev;
+        const closeEnough = Math.abs(diff) < 0.5;
+        if (closeEnough) return target;
+        const step = Math.abs(diff) > 10 ? diff * 0.25 : diff * 0.1;
+        return prev + step;
+      });
+      frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const updateField = (key: keyof Inputs, value: number) => {
     setInputs((prev) => ({ ...prev, [key]: value }));
   };
 
   return (
     <>
-      <section className="card hero hero-banner">
-        <h1>Supersonic Speed Calculator</h1>
-        <p>
-          Built for Raid Shadow Legends: see how Supersonic artifacts and enemy buffs change your champion&apos;s speed so
-          you can cut in first.
-        </p>
-        <div className="controls" />
+      <section className="hero hero-banner hero-full">
+        <div className="hero-inner">
+          <h1>Supersonic Speed Calculator</h1>
+          <p>
+            Built for Raid Shadow Legends: see how Supersonic artifacts and enemy buffs change your champion&apos;s speed
+            so you can cut in first.
+          </p>
+          <div className="controls" />
+        </div>
       </section>
 
       <section className="grid">
@@ -174,7 +199,7 @@ export default function HomePage() {
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
             <div className="field">
               <label>Target speed to cut in</label>
-              <div className="result">{result.targetSpeed}</div>
+              <div className="result">{Math.round(displaySpeed)}</div>
             </div>
             <div className="field">
               <label>Gap to close</label>
@@ -186,7 +211,7 @@ export default function HomePage() {
             </div>
             <div className="field">
               <label>Notes</label>
-              <div className="muted">
+              <div className="muted notes">
                 SPD stacks at 3/5/8 pieces. At 4 pieces you gain TM per buff on each enemy (30% stronger at 9 pieces).
                 Resist/HP bonuses are ignored here for simplicity.
               </div>
