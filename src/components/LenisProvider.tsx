@@ -14,7 +14,6 @@ export default function LenisProvider({ children }: Props) {
   useEffect(() => {
     const lenis = new Lenis({
       smoothWheel: true,
-      smoothTouch: false,
       duration: 1.1
     });
     lenisRef.current = lenis;
