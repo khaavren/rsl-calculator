@@ -7,6 +7,7 @@ type Inputs = {
   yourSpeed: number;
   opponentSpeed: number;
   opponentBuffs: number;
+  opponentTeamSize: number;
   opponentTurnMeter: number;
 };
 
@@ -16,6 +17,7 @@ export default function HomePage() {
     yourSpeed: 220,
     opponentSpeed: 300,
     opponentBuffs: 4,
+    opponentTeamSize: 4,
     opponentTurnMeter: 20
   });
 
@@ -34,7 +36,9 @@ export default function HomePage() {
       (inputs.setPieces >= 8 ? SPEED_SET_BONUS.eightPieces : 0);
     const speedMultiplier = 1 + speedBonusPct;
 
-    let tmFillFromBuffs = inputs.setPieces >= 4 ? TURN_METER_PER_BUFF * inputs.opponentBuffs : 0;
+    const totalEnemyBuffs = inputs.opponentBuffs * inputs.opponentTeamSize;
+
+    let tmFillFromBuffs = inputs.setPieces >= 4 ? TURN_METER_PER_BUFF * totalEnemyBuffs : 0;
     if (inputs.setPieces >= 9) {
       tmFillFromBuffs *= 1 + SELF_TM_FILL_BONUS;
     }
@@ -136,7 +140,7 @@ export default function HomePage() {
               />
             </div>
             <div className="field">
-              <label htmlFor="opponentBuffs">Opponent number of buffs</label>
+              <label htmlFor="opponentBuffs">Avg buffs per enemy</label>
               <input
                 id="opponentBuffs"
                 type="number"
@@ -144,6 +148,17 @@ export default function HomePage() {
                 max={10}
                 value={inputs.opponentBuffs}
                 onChange={(e) => updateField("opponentBuffs", Number(e.target.value))}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="opponentTeamSize">Opposing team size</label>
+              <input
+                id="opponentTeamSize"
+                type="number"
+                min={1}
+                max={5}
+                value={inputs.opponentTeamSize}
+                onChange={(e) => updateField("opponentTeamSize", Number(e.target.value))}
               />
             </div>
             <div className="field">
@@ -186,8 +201,8 @@ export default function HomePage() {
             <div className="field">
               <label>Notes</label>
               <div className="muted">
-                SPD stacks at 3/5/8 pieces. At 4 pieces you gain TM per enemy buff (30% stronger at 9 pieces). Resist/HP
-                bonuses are ignored here for simplicity.
+                SPD stacks at 3/5/8 pieces. At 4 pieces you gain TM per buff on each enemy (30% stronger at 9 pieces).
+                Resist/HP bonuses are ignored here for simplicity.
               </div>
             </div>
           </div>
