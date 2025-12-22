@@ -109,6 +109,16 @@ main {
     url("/hero-cyberpunk.jpg") center/cover no-repeat;
   border: 1px solid rgba(124, 58, 237, 0.2);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(34, 211, 238, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(5, 8, 22, 0.35) 75%, #050816 100%);
+  pointer-events: none;
 }
 
 .hero-full {
