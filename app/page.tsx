@@ -12,10 +12,10 @@ type Inputs = {
 
 export default function HomePage() {
   const [inputs, setInputs] = useState<Inputs>({
-    setPieces: 2,
+    setPieces: 5,
     yourSpeed: 220,
-    opponentSpeed: 240,
-    opponentBuffs: 2,
+    opponentSpeed: 300,
+    opponentBuffs: 4,
     opponentTurnMeter: 20
   });
 
@@ -53,7 +53,9 @@ export default function HomePage() {
     const yourTime = (1 - yourStartTM) / Math.max(0.01, inputs.yourSpeed * speedMultiplier);
     const marginSeconds = Math.round((opponentTime - yourTime) * 1000) / 1000;
 
-    return { targetSpeed, marginSeconds, extraNeeded };
+    const needsToMatchOrBeatOpponent = targetSpeed >= inputs.opponentSpeed;
+
+    return { targetSpeed, marginSeconds, extraNeeded, needsToMatchOrBeatOpponent };
   }, [inputs, SPEED_SET_BONUS]);
 
   const updateField = (key: keyof Inputs, value: number) => {
@@ -175,7 +177,9 @@ export default function HomePage() {
               <div className="pill">
                 {result.extraNeeded > 0
                   ? `${result.extraNeeded} more speed`
-                  : `Ahead by ${Math.abs(result.marginSeconds)}s`}
+                  : result.needsToMatchOrBeatOpponent
+                    ? "Still need ≥ opponent speed; add buffs/sets"
+                    : `Ahead by ${Math.abs(result.marginSeconds)}s`}
               </div>
             </div>
             <div className="field">
