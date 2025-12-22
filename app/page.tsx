@@ -26,7 +26,6 @@ export default function HomePage() {
   };
   const TURN_METER_PER_BUFF = 0.02; // at 4 pieces, TM fill per buff on each enemy
   const SELF_TM_FILL_BONUS = 0.3; // at 9 pieces, boost self TM fills by 30%
-  const ENEMY_TM_REDUCTION = 0.3; // at 6 pieces, enemy TM effects 30% weaker
 
   const result = useMemo(() => {
     const speedBonusPct =
@@ -39,19 +38,23 @@ export default function HomePage() {
     if (inputs.setPieces >= 9) {
       tmFillFromBuffs *= 1 + SELF_TM_FILL_BONUS;
     }
+    const yourInitTM = Math.min(tmFillFromBuffs, 0.99);
+    const opponentInitTM = Math.min(inputs.opponentTurnMeter / 100, 0.99);
 
-    const opponentTmEffect =
-      (inputs.opponentTurnMeter / 100) * (inputs.setPieces >= 6 ? 1 - ENEMY_TM_REDUCTION : 1);
-    const opponentAfterTurnMeter = inputs.opponentSpeed * (1 + opponentTmEffect);
+    const yourRate = inputs.yourSpeed * speedMultiplier;
+    const opponentRate = inputs.opponentSpeed;
 
-    const yourSpeedMultiplier = speedMultiplier * (1 + tmFillFromBuffs);
-    const targetSpeed = Math.max(0, Math.ceil((opponentAfterTurnMeter + 1) / yourSpeedMultiplier));
-    const yourAfterTurnMeter = inputs.yourSpeed * yourSpeedMultiplier;
+    const targetBaseSpeed =
+      (opponentRate * (1 - yourInitTM)) / Math.max(0.01, 1 - opponentInitTM) / speedMultiplier;
+    const targetSpeed = Math.max(0, Math.ceil(targetBaseSpeed));
     const extraNeeded = Math.max(0, targetSpeed - inputs.yourSpeed);
-    const margin = Math.round(yourAfterTurnMeter - opponentAfterTurnMeter);
+
+    const yourTime = (1 - yourInitTM) / Math.max(0.01, yourRate);
+    const oppTime = (1 - opponentInitTM) / Math.max(0.01, opponentRate);
+    const margin = Math.round((oppTime - yourTime) * 1000) / 1000; // seconds difference
 
     return { targetSpeed, margin, extraNeeded };
-  }, [inputs, ENEMY_TM_REDUCTION, SPEED_SET_BONUS]);
+  }, [inputs, SPEED_SET_BONUS]);
 
   const updateField = (key: keyof Inputs, value: number) => {
     setInputs((prev) => ({ ...prev, [key]: value }));
@@ -158,8 +161,8 @@ export default function HomePage() {
           <div className="hero">
             <h2>Projection</h2>
             <p className="muted">
-              Supersonic bonuses applied: +SPD at 3/5/8 pieces, TM fill from enemy buffs at 4 pieces (boosted at 9), and
-              -30% enemy TM effects at 6 pieces.
+              Supersonic bonuses applied: +SPD at 3/5/8 pieces, TM fill from enemy buffs at 4 pieces (boosted at 9). Goal:
+              take the next turn after the faster opener.
             </p>
           </div>
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
@@ -170,14 +173,14 @@ export default function HomePage() {
             <div className="field">
               <label>Gap to close</label>
               <div className="pill">
-                {result.extraNeeded > 0 ? `${result.extraNeeded} more speed` : `Ahead by ${Math.abs(result.margin)}`}
+                {result.extraNeeded > 0 ? `${result.extraNeeded} more speed` : `Ahead by ${Math.abs(result.margin)}s`}
               </div>
             </div>
             <div className="field">
               <label>Notes</label>
               <div className="muted">
-                SPD stacks at 3/5/8 pieces. At 4 pieces you gain TM per enemy buff (30% stronger at 9 pieces). At 6 pieces
-                enemy TM effects are 30% weaker. Resist/HP bonuses are ignored here for simplicity.
+                SPD stacks at 3/5/8 pieces. At 4 pieces you gain TM per enemy buff (30% stronger at 9 pieces). Resist/HP
+                bonuses are ignored here for simplicity.
               </div>
             </div>
           </div>
