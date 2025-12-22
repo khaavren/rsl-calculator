@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 
 type Inputs = {
   setPieces: number;
-  yourSpeed: number;
   opponentSpeed: number;
   opponentBuffs: number;
   opponentTeamSize: number;
@@ -14,7 +13,6 @@ type Inputs = {
 export default function HomePage() {
   const [inputs, setInputs] = useState<Inputs>({
     setPieces: 5,
-    yourSpeed: 220,
     opponentSpeed: 300,
     opponentBuffs: 4,
     opponentTeamSize: 4,
@@ -53,15 +51,14 @@ export default function HomePage() {
     const targetBaseSpeed =
       ((1 - yourStartTM) / Math.max(EPS, opponentTime)) / Math.max(EPS, speedMultiplier);
     const targetSpeed = Math.max(0, Math.ceil(targetBaseSpeed));
-    const extraNeeded = Math.max(0, targetSpeed - inputs.yourSpeed);
 
-    const yourTime = (1 - yourStartTM) / Math.max(EPS, inputs.yourSpeed * speedMultiplier);
-    const marginSeconds = Math.round((opponentTime - yourTime) * 1000) / 1000;
+    const yourTimeAtTarget = (1 - yourStartTM) / Math.max(EPS, targetSpeed * speedMultiplier);
+    const marginSeconds = Math.round((opponentTime - yourTimeAtTarget) * 1000) / 1000;
 
     const slowerMargin = Math.max(0, inputs.opponentSpeed - targetSpeed);
     const needsToMatchOrBeatOpponent = slowerMargin === 0 && targetSpeed >= inputs.opponentSpeed;
 
-    return { targetSpeed, marginSeconds, extraNeeded, needsToMatchOrBeatOpponent, slowerMargin };
+    return { targetSpeed, marginSeconds, needsToMatchOrBeatOpponent, slowerMargin };
   }, [inputs, SPEED_SET_BONUS]);
 
   const updateField = (key: keyof Inputs, value: number) => {
@@ -102,17 +99,6 @@ export default function HomePage() {
                   </option>
                 ))}
               </select>
-            </div>
-            <div className="field">
-              <label htmlFor="yourSpeed">Your current speed</label>
-              <input
-                id="yourSpeed"
-                type="number"
-                min={0}
-                max={500}
-                value={inputs.yourSpeed}
-                onChange={(e) => updateField("yourSpeed", Number(e.target.value))}
-              />
             </div>
             <div className="field">
               <label htmlFor="opponentSpeed">Opponent speed</label>
@@ -177,11 +163,9 @@ export default function HomePage() {
             <div className="field">
               <label>Gap to close</label>
               <div className="pill">
-                {result.extraNeeded > 0
-                  ? `${result.extraNeeded} more speed`
-                  : result.slowerMargin > 0
-                    ? `Can be ${result.slowerMargin} slower and still go next`
-                    : `Ahead by ${Math.abs(result.marginSeconds)}s`}
+                {result.slowerMargin > 0
+                  ? `Can be ${result.slowerMargin} slower and still go next`
+                  : `Needs at least ${result.targetSpeed} speed to go next`}
               </div>
             </div>
             <div className="field">
