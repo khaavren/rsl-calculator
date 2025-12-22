@@ -211,7 +211,7 @@ main {
 }
 
 .notes {
-  font-style: italic;
+  font-style: italic !important;
   width: 100%;
   display: block;
 }
