@@ -53,9 +53,10 @@ export default function HomePage() {
     const yourTime = (1 - yourStartTM) / Math.max(0.01, inputs.yourSpeed * speedMultiplier);
     const marginSeconds = Math.round((opponentTime - yourTime) * 1000) / 1000;
 
-    const needsToMatchOrBeatOpponent = targetSpeed >= inputs.opponentSpeed;
+    const slowerMargin = Math.max(0, inputs.opponentSpeed - targetSpeed);
+    const needsToMatchOrBeatOpponent = slowerMargin === 0 && targetSpeed >= inputs.opponentSpeed;
 
-    return { targetSpeed, marginSeconds, extraNeeded, needsToMatchOrBeatOpponent };
+    return { targetSpeed, marginSeconds, extraNeeded, needsToMatchOrBeatOpponent, slowerMargin };
   }, [inputs, SPEED_SET_BONUS]);
 
   const updateField = (key: keyof Inputs, value: number) => {
@@ -177,8 +178,8 @@ export default function HomePage() {
               <div className="pill">
                 {result.extraNeeded > 0
                   ? `${result.extraNeeded} more speed`
-                  : result.needsToMatchOrBeatOpponent
-                    ? "Still need ≥ opponent speed; add buffs/sets"
+                  : result.slowerMargin > 0
+                    ? `Can be ${result.slowerMargin} slower and still go next`
                     : `Ahead by ${Math.abs(result.marginSeconds)}s`}
               </div>
             </div>
